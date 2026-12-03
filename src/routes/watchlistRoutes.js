@@ -12,6 +12,6 @@ router.post("/", addToWatchlist);
 router.put("/:id", updateWatchlistItem);
 
 // {{baseUrl}}/watchlist/:id
-router.delete("/:id", removeFromWatchlist);//.....
+router.delete("/:id", removeFromWatchlist);
 
 export default router;
