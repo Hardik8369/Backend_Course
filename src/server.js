@@ -24,6 +24,19 @@ app.use("/movies", movieRoutes);
 app.use("/auth", authRoutes);
 app.use("/watchlist", watchlistRoutes);
 
+// Root route
+app.get("/", (req, res) => {
+  res.json({
+    status: "success",
+    message: "Movie Watchlist API is running",
+    endpoints: {
+      auth: "/auth/register, /auth/login, /auth/logout",
+      watchlist: "/watchlist",
+      movies: "/movies",
+    },
+  });
+});
+
 // Error handling (must come after all routes)
 app.use(notFound);
 app.use(errorHandler);
