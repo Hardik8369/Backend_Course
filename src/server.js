@@ -7,13 +7,15 @@ import movieRoutes from "./routes/movieRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import watchlistRoutes from "./routes/watchlistRoutes.js";
 
+// Import Middleware
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 config();
 connectDB();
 
 const app = express();
 
-// Body parsing middlwares
+// Body parsing middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -22,9 +24,14 @@ app.use("/movies", movieRoutes);
 app.use("/auth", authRoutes);
 app.use("/watchlist", watchlistRoutes);
 
+// Error handling (must come after all routes)
+app.use(notFound);
+app.use(errorHandler);
 
-const server = app.listen(process.env.PORT || 5001, "0.0.0.0", () => {
-  console.log(`Server running on PORT ${process.env.PORT}`);
+const PORT = process.env.PORT || 5001;
+
+const server = app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on PORT ${PORT}`);
 });
 
 // Handle unhandled promise rejections (e.g., database connection errors)
