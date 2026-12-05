@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  getWatchlist,
   addToWatchlist,
   removeFromWatchlist,
   updateWatchlistItem,
@@ -12,12 +13,15 @@ const router = express.Router();
 
 router.use(authMiddleware);
 
+// {{BaseURL}}/watchlist
+router.get("/", getWatchlist);
+
 router.post("/", validateRequest(addToWatchlistSchema), addToWatchlist);
 
-// {{baseUrl}}/watchlist/:id
+// {{BaseURL}}/watchlist/:id
 router.put("/:id", updateWatchlistItem);
 
-// {{baseUrl}}/watchlist/:id
+// {{BaseURL}}/watchlist/:id
 router.delete("/:id", removeFromWatchlist);
 
 export default router;

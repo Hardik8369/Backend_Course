@@ -1,32 +1,54 @@
 import { prisma } from "../config/db.js";
 
+/**
+ * Get my watchlist
+ * Returns all items for the logged-in user, newest first,
+ * with the movie details included
+ * Requires protect middleware
+ */
+const getWatchlist = async (req, res) => {
+  const watchlistItems = await prisma.watchlistItem.findMany({
+    where: { userId: req.user.id },
+    include: { movie: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  res.status(200).json({
+    status: "success",
+    results: watchlistItems.length,
+    data: {
+      watchlistItems,
+    },
+  });
+};
+
 const addToWatchlist = async (req, res) => {
-    const { movieId, status, rating, notes } = req.body;
+  const { movieId, status, rating, notes } = req.body;
 
-    // Verify movie exists
-    const movie = await prisma.movie.findUnique({
-        where: { id: movieId },
-    });
+  // Verify movie exists
+  const movie = await prisma.movie.findUnique({
+    where: { id: movieId },
+  });
 
-    if (!movie) {
-        return res.status(404).json({ error: "Movie not found" });
-    }
+  if (!movie) {
+    return res.status(404).json({ error: "Movie not found" });
+  }
 
-    // CHeck if already added
-    const existingInWatchlist = await prisma.watchlistItem.findUnique({
-        where: { 
-            userId_movieId:{
-                userId: req.user.id,
-                movieId: movieId,
-            },
-         },
-    });
+  // Check if already added
+  const existingInWatchlist = await prisma.watchlistItem.findUnique({
+    where: {
+      userId_movieId: {
+        userId: req.user.id,
+        movieId: movieId,
+      },
+    },
+  });
 
-    if (existingInWatchlist) {
-        return res.status(400).json({ error: "Movie already in the watchlist" });
-    }
+  if (existingInWatchlist) {
+    return res.status(400).json({ error: "Movie already in the watchlist" });
+  }
 
-    const watchlistItem = await prisma.watchlistItem.create({
+  const watchlistItem = await prisma.watchlistItem.create({
     data: {
       userId: req.user.id,
       movieId,
@@ -37,7 +59,7 @@ const addToWatchlist = async (req, res) => {
   });
 
   res.status(201).json({
-    status: "Success",
+    status: "success",
     data: {
       watchlistItem,
     },
@@ -109,7 +131,7 @@ const removeFromWatchlist = async (req, res) => {
   if (watchlistItem.userId !== req.user.id) {
     return res
       .status(403)
-      .json({ error: "Not allowed to update this watchlist item" });
+      .json({ error: "Not allowed to delete this watchlist item" });
   }
 
   await prisma.watchlistItem.delete({
@@ -122,4 +144,9 @@ const removeFromWatchlist = async (req, res) => {
   });
 };
 
-export { addToWatchlist, updateWatchlistItem, removeFromWatchlist };
+export {
+  getWatchlist,
+  addToWatchlist,
+  updateWatchlistItem,
+  removeFromWatchlist,
+};
